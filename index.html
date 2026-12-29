@@ -1148,33 +1148,22 @@
         } else {
           var sortedNotes = state.notes.slice().sort(function (a, b) { return (b.seq || 0) - (a.seq || 0); });
           notesBox.innerHTML = sortedNotes.map(function (n) {
-            var kind = n.kind || "note";
             var amt = Number(n.amount) || 0;
             var paid = Number(n.paid) || 0;
             var rem = Math.max(0, amt - paid);
             var pct = amt > 0 ? Math.min(100, Math.round((paid / amt) * 100)) : 0;
-            var badge = "";
+            var badgeParts = [];
+            if (amt > 0) badgeParts.push(fmtRp(amt));
+            if (paid > 0) badgeParts.push("Terbayar " + fmtRp(paid));
+            var badge = badgeParts.length ? '<span class="note-badge">' + esc(badgeParts.join(" · ")) + '</span>' : '';
             var extra = "";
-            if (kind === "target") {
-              badge = '<span class="note-badge">Target ' + pct + '%</span>';
+            if (amt > 0 && paid > 0) {
               extra =
                 '<div class="note-meta-row">' +
-                  '<span>Target: <strong>' + fmtRp(amt) + '</strong></span>' +
                   '<span>Terbayar: <strong class="income">' + fmtRp(paid) + '</strong></span>' +
-                  '<span>Kurang: <strong>' + fmtRp(rem) + '</strong></span>' +
+                  '<span>Sisa: <strong>' + fmtRp(rem) + '</strong></span>' +
                 '</div>' +
                 '<div class="prog-wrap"><div class="prog-bar ' + (pct >= 100 ? 'done' : '') + '" style="width:' + pct + '%"></div></div>';
-            } else if (kind === "debt") {
-              badge = '<span class="note-badge" style="color:var(--expense);">Utang</span>';
-              extra =
-                '<div class="note-meta-row">' +
-                  '<span>Nominal: <strong>' + fmtRp(amt) + '</strong></span>' +
-                  '<span>Dibayar: <strong class="income">' + fmtRp(paid) + '</strong></span>' +
-                  '<span>Sisa: <strong class="expense">' + fmtRp(rem) + '</strong></span>' +
-                '</div>' +
-                '<div class="prog-wrap"><div class="prog-bar debt" style="width:' + pct + '%"></div></div>';
-            } else {
-              badge = amt > 0 ? '<span class="note-badge">' + fmtRp(amt) + '</span>' : '';
             }
             var sub = fmtDate(n.date) + (n.desc ? (" · " + esc(n.desc)) : "");
             return (
@@ -1183,7 +1172,6 @@
                 '<div class="muted" style="margin-top:4px;">' + sub + '</div>' +
                 extra +
                 '<div class="note-actions">' +
-                  '<button type="button" class="note-btn" data-pay-note="' + esc(n.id) + '">+ Bayar</button>' +
                   '<button type="button" class="note-btn" data-edit-note="' + esc(n.id) + '">Edit</button>' +
                   '<button type="button" class="note-btn danger" data-del-note="' + esc(n.id) + '">Hapus</button>' +
                 '</div>' +
@@ -1348,19 +1336,6 @@
         render();
       });
       document.getElementById("notesList").addEventListener("click", function (e) {
-        var pay = e.target.closest("[data-pay-note]");
-        if (pay) {
-          var pid = pay.getAttribute("data-pay-note");
-          var item = state.notes.find(function (x) { return String(x.id) === String(pid); });
-          if (!item) return;
-          var input = prompt("Nominal pembayaran tambahan (Rp):", "");
-          if (!input) return;
-          var addPay = parseDigits(input);
-          if (!addPay) return;
-          item.paid = (Number(item.paid) || 0) + addPay;
-          saveState(); render();
-          return;
-        }
         var ed = e.target.closest("[data-edit-note]");
         if (ed) { openNoteModal(ed.getAttribute("data-edit-note")); return; }
         var dl = e.target.closest("[data-del-note]");
