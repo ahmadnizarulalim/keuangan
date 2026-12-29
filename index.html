@@ -1146,7 +1146,7 @@
         if (!state.notes.length) {
           notesBox.innerHTML = '<div class="card empty">Belum ada catatan. Tap + untuk menambah catatan, target, atau utang.</div>';
         } else {
-          var sortedNotes = state.notes.slice().sort(function (a, b) { return (b.seq || 0) - (a.seq || 0); });
+          var sortedNotes = state.notes.slice().sort(function (a, b) { return String(a.title || "").localeCompare(String(b.title || ""), "id", { sensitivity: "base" }); });
           notesBox.innerHTML = sortedNotes.map(function (n) {
             var amt = Number(n.amount) || 0;
             var paid = Number(n.paid) || 0;
