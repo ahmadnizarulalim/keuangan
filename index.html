@@ -508,6 +508,63 @@
       display: none;
       word-break: break-word;
     }
+
+    html.app-locked, body.app-locked {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    body.app-locked .app {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      padding-bottom: calc(env(safe-area-inset-bottom) + 14px);
+    }
+    body.app-locked #tabHome:not(.hidden),
+    body.app-locked #tabPockets:not(.hidden),
+    body.app-locked #tabNotes:not(.hidden) {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    body.app-locked #homeTxList {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    body.app-locked #pocketDetailBox {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    body.app-locked #pocketDetailList {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    body.app-locked #notesList {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding-bottom: 84px;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1256,6 +1313,17 @@
         alert("CSV disalin.");
       });
       document.getElementById("btnCloseExport").addEventListener("click", function () { document.getElementById("exportModal").classList.remove("open"); });
+
+
+      document.documentElement.classList.add("app-locked");
+      document.body.classList.add("app-locked");
+      document.addEventListener("touchmove", function (e) {
+        if (e.target && e.target.closest && e.target.closest(".modal.open .sheet")) return;
+        var area = e.target && e.target.closest
+          ? e.target.closest("#homeTxList, #pocketDetailList, #notesList")
+          : null;
+        if (!area) e.preventDefault();
+      }, { passive: false });
 
       render();
     })();
