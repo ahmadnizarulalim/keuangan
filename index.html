@@ -346,6 +346,32 @@
       white-space: nowrap;
     }
 
+
+    .prog-wrap {
+      margin-top: 8px;
+      background: var(--input-bg);
+      border-radius: 999px;
+      height: 7px;
+      overflow: hidden;
+    }
+    .prog-bar {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+    .prog-bar.done { background: var(--income); }
+    .prog-bar.debt { background: var(--expense); }
+    .note-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .note-meta-row strong { color: var(--text); font-weight: 600; }
+
     .note-actions {
       display: flex;
       gap: 8px;
@@ -744,18 +770,22 @@
     </div>
   </div>
 
-  <!-- Modal Catatan Murni -->
+  <!-- Modal Catatan (Biasa / Target / Utang) -->
   <div class="modal" id="noteModal">
     <div class="sheet">
       <h2 id="noteModalTitle">Tambah Catatan</h2>
       <form id="noteForm">
         <div class="field">
-          <label for="noteTitle">Judul / Nama</label>
+          <label for="noteTitle" id="noteTitleLabel">Judul / Nama</label>
           <input type="text" id="noteTitle" required />
         </div>
-        <div class="field">
+        <div class="field" id="noteAmountField">
           <label for="noteAmount">Nominal (Rp, opsional)</label>
           <input type="text" id="noteAmount" inputmode="numeric" placeholder="0" />
+        </div>
+        <div class="field" id="notePaidField">
+          <label for="notePaid">Sudah Terbayar (Rp, opsional)</label>
+          <input type="text" id="notePaid" inputmode="numeric" placeholder="0" />
         </div>
         <div class="field">
           <label for="noteDate">Tanggal</label>
@@ -882,6 +912,7 @@
       var editTxId = null;
       var catType = "expense";
       var editNoteId = null;
+      var noteKind = "note";
       var selectedPocket = null;
 
       function money(n, prefix) {
@@ -991,6 +1022,7 @@
           document.getElementById("noteModalTitle").textContent = "Edit Catatan";
           document.getElementById("noteTitle").value = n.title || "";
           document.getElementById("noteAmount").value = n.amount ? fmtDigits(n.amount) : "";
+          document.getElementById("notePaid").value = n.paid ? fmtDigits(n.paid) : "";
           document.getElementById("noteDate").value = n.date || todayISO();
           document.getElementById("noteDesc").value = n.desc || "";
           document.getElementById("btnDeleteNote").classList.remove("hidden");
@@ -998,6 +1030,7 @@
           document.getElementById("noteModalTitle").textContent = "Tambah Catatan";
           document.getElementById("noteTitle").value = "";
           document.getElementById("noteAmount").value = "";
+          document.getElementById("notePaid").value = "";
           document.getElementById("noteDate").value = todayISO();
           document.getElementById("noteDesc").value = "";
           document.getElementById("btnDeleteNote").classList.add("hidden");
@@ -1108,20 +1141,49 @@
           detBox.classList.add("hidden");
         }
 
-        // Notes tab (pure notes)
+        // Notes tab (Catatan / Target / Utang)
         var notesBox = document.getElementById("notesList");
         if (!state.notes.length) {
-          notesBox.innerHTML = '<div class="card empty">Belum ada catatan. Tap + untuk menambah catatan.</div>';
+          notesBox.innerHTML = '<div class="card empty">Belum ada catatan. Tap + untuk menambah catatan, target, atau utang.</div>';
         } else {
           var sortedNotes = state.notes.slice().sort(function (a, b) { return (b.seq || 0) - (a.seq || 0); });
           notesBox.innerHTML = sortedNotes.map(function (n) {
-            var badge = n.amount > 0 ? '<span class="note-badge">' + fmtRp(n.amount) + '</span>' : '';
+            var kind = n.kind || "note";
+            var amt = Number(n.amount) || 0;
+            var paid = Number(n.paid) || 0;
+            var rem = Math.max(0, amt - paid);
+            var pct = amt > 0 ? Math.min(100, Math.round((paid / amt) * 100)) : 0;
+            var badge = "";
+            var extra = "";
+            if (kind === "target") {
+              badge = '<span class="note-badge">Target ' + pct + '%</span>';
+              extra =
+                '<div class="note-meta-row">' +
+                  '<span>Target: <strong>' + fmtRp(amt) + '</strong></span>' +
+                  '<span>Terbayar: <strong class="income">' + fmtRp(paid) + '</strong></span>' +
+                  '<span>Kurang: <strong>' + fmtRp(rem) + '</strong></span>' +
+                '</div>' +
+                '<div class="prog-wrap"><div class="prog-bar ' + (pct >= 100 ? 'done' : '') + '" style="width:' + pct + '%"></div></div>';
+            } else if (kind === "debt") {
+              badge = '<span class="note-badge" style="color:var(--expense);">Utang</span>';
+              extra =
+                '<div class="note-meta-row">' +
+                  '<span>Nominal: <strong>' + fmtRp(amt) + '</strong></span>' +
+                  '<span>Dibayar: <strong class="income">' + fmtRp(paid) + '</strong></span>' +
+                  '<span>Sisa: <strong class="expense">' + fmtRp(rem) + '</strong></span>' +
+                '</div>' +
+                '<div class="prog-wrap"><div class="prog-bar debt" style="width:' + pct + '%"></div></div>';
+            } else {
+              badge = amt > 0 ? '<span class="note-badge">' + fmtRp(amt) + '</span>' : '';
+            }
             var sub = fmtDate(n.date) + (n.desc ? (" · " + esc(n.desc)) : "");
             return (
               '<div class="note-card">' +
                 '<div class="note-top"><strong style="font-size:15px;">' + esc(n.title) + '</strong>' + badge + '</div>' +
                 '<div class="muted" style="margin-top:4px;">' + sub + '</div>' +
+                extra +
                 '<div class="note-actions">' +
+                  '<button type="button" class="note-btn" data-pay-note="' + esc(n.id) + '">+ Bayar</button>' +
                   '<button type="button" class="note-btn" data-edit-note="' + esc(n.id) + '">Edit</button>' +
                   '<button type="button" class="note-btn danger" data-del-note="' + esc(n.id) + '">Hapus</button>' +
                 '</div>' +
@@ -1251,16 +1313,24 @@
         saveState(); renderCatList(); renderCatOptions();
       });
 
+      document.getElementById("noteAmount").addEventListener("input", function () { this.value = fmtDigits(this.value); });
+      document.getElementById("notePaid").addEventListener("input", function () { this.value = fmtDigits(this.value); });
+        b.addEventListener("click", function () { setNoteKind(b.getAttribute("data-kind")); });
+      });
+
       document.getElementById("noteForm").addEventListener("submit", function (e) {
         e.preventDefault();
         var title = document.getElementById("noteTitle").value.trim();
         if (!title) return;
         var maxSeq = state.notes.reduce(function (m, x) { return Math.max(m, Number(x.seq) || 0); }, 0);
+        var amt = parseDigits(document.getElementById("noteAmount").value);
+        var paid = parseDigits(document.getElementById("notePaid").value);
         var obj = {
           id: editNoteId || ("n_" + Date.now()),
           seq: editNoteId ? (state.notes.find(function (x) { return String(x.id) === String(editNoteId); }) || {}).seq || (maxSeq + 1) : (maxSeq + 1),
           title: title,
-          amount: parseDigits(document.getElementById("noteAmount").value),
+          amount: amt,
+          paid: paid,
           date: document.getElementById("noteDate").value,
           desc: document.getElementById("noteDesc").value.trim()
         };
@@ -1279,6 +1349,19 @@
         render();
       });
       document.getElementById("notesList").addEventListener("click", function (e) {
+        var pay = e.target.closest("[data-pay-note]");
+        if (pay) {
+          var pid = pay.getAttribute("data-pay-note");
+          var item = state.notes.find(function (x) { return String(x.id) === String(pid); });
+          if (!item) return;
+          var input = prompt("Nominal pembayaran tambahan (Rp):", "");
+          if (!input) return;
+          var addPay = parseDigits(input);
+          if (!addPay) return;
+          item.paid = (Number(item.paid) || 0) + addPay;
+          saveState(); render();
+          return;
+        }
         var ed = e.target.closest("[data-edit-note]");
         if (ed) { openNoteModal(ed.getAttribute("data-edit-note")); return; }
         var dl = e.target.closest("[data-del-note]");
