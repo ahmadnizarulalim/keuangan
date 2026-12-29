@@ -1315,8 +1315,7 @@
 
       document.getElementById("noteAmount").addEventListener("input", function () { this.value = fmtDigits(this.value); });
       document.getElementById("notePaid").addEventListener("input", function () { this.value = fmtDigits(this.value); });
-        b.addEventListener("click", function () { setNoteKind(b.getAttribute("data-kind")); });
-      });
+
 
       document.getElementById("noteForm").addEventListener("submit", function (e) {
         e.preventDefault();
