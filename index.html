@@ -150,9 +150,9 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 15px;
-      margin-bottom: 12px;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
       box-shadow: var(--shadow);
     }
 
@@ -180,17 +180,17 @@
     }
 
     .balance-val {
-      font-size: 28px;
+      font-size: 25px;
       font-weight: 700;
       letter-spacing: -0.5px;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
 
     .io-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      padding-top: 10px;
+      gap: 8px;
+      padding-top: 8px;
       border-top: 1px solid var(--border);
     }
 
@@ -212,7 +212,8 @@
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.4px;
-      margin: 12px 4px 6px 4px;
+      margin: 6px 4px 6px 4px;
+      flex-shrink: 0;
     }
 
     .link-btn {
@@ -565,6 +566,44 @@
       padding-bottom: 84px;
     }
 
+
+    body.app-locked .app {
+      padding-bottom: calc(env(safe-area-inset-bottom) + 8px);
+    }
+    body.app-locked .month-bar {
+      margin-bottom: 8px;
+      padding: 4px 8px;
+      flex-shrink: 0;
+    }
+    body.app-locked #tabHome:not(.hidden) .card {
+      flex-shrink: 0;
+    }
+    body.app-locked #homeTxList {
+      flex: 1 1 auto;
+      min-height: 54dvh;
+      max-height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding-bottom: 76px;
+    }
+    body.app-locked #pocketDetailList {
+      flex: 1 1 auto;
+      min-height: 46dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding-bottom: 76px;
+    }
+    body.app-locked #notesList {
+      flex: 1 1 auto;
+      min-height: 58dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding-bottom: 84px;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -612,7 +651,6 @@
 
       <div class="section-hdr">
         <span id="txCountLabel">Riwayat Transaksi</span>
-        <button type="button" class="link-btn" id="btnGoPockets">Pos Dana</button>
       </div>
       <div class="list-box" id="homeTxList"></div>
     </section>
@@ -1132,7 +1170,6 @@
       document.getElementById("btnPrevMonth").addEventListener("click", function () { curMonth.setMonth(curMonth.getMonth() - 1); render(); });
       document.getElementById("btnNextMonth").addEventListener("click", function () { curMonth.setMonth(curMonth.getMonth() + 1); render(); });
       document.getElementById("btnPrivacy").addEventListener("click", function () { state.hideBalance = !state.hideBalance; saveState(); render(); });
-      document.getElementById("btnGoPockets").addEventListener("click", function () { switchTab("pockets"); });
       document.getElementById("btnClosePocketDetail").addEventListener("click", function () { selectedPocket = null; render(); });
       document.getElementById("fabAdd").addEventListener("click", function () {
         if (activeTab === "notes") openNoteModal(null);
