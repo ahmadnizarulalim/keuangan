@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Keuangan" />
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <title>Keuangan</title>
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --card: #FFFFFF;
+      --text: #1C1C1E;
+      --muted: #8E8E93;
+      --border: rgba(60, 60, 67, 0.14);
+      --accent: #007AFF;
+      --income: #34C759;
+      --expense: #FF3B30;
+      --sheet-bg: #FFFFFF;
+      --input-bg: #F2F2F7;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --card: #1C1C1E;
+        --text: #F2F2F7;
+        --muted: #8E8E93;
+        --border: rgba(235, 235, 245, 0.14);
+        --accent: #0A84FF;
+        --income: #30D158;
+        --expense: #FF453A;
+        --sheet-bg: #1C1C1E;
+        --input-bg: #2C2C2E;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 96px) 14px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 3px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 6px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--input-bg);
+      color: var(--text);
+    }
+
+    .month-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 10px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .month-btn {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 22px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .month-label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .balance-val {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+
+    .io-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .io-val {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .income { color: var(--income); }
+    .expense { color: var(--expense); }
+
+    .section-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 12px 4px 6px 4px;
+    }
+
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .list-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .row-item:last-child {
+      border-bottom: none;
+    }
+
+    .row-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .row-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .amt {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .mini-btn {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .mini-btn.del {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .pocket-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pocket-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .pocket-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .note-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .note-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .note-badge {
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .note-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .note-btn {
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .note-btn.danger {
+      color: var(--expense);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 14px;
+      font-size: 13px;
+    }
+
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: calc(env(safe-area-inset-bottom) + 20px);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 28px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 122, 255, 0.35);
+      z-index: 30;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.42);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--sheet-bg);
+      border-radius: 22px 22px 0 0;
+      padding: 14px 16px calc(env(safe-area-inset-bottom) + 20px) 16px;
+    }
+
+    .sheet h2 {
+      margin: 0 0 12px 0;
+      font-size: 17px;
+      text-align: center;
+    }
+
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--input-bg);
+      border-radius: 12px;
+      padding: 3px;
+      margin-bottom: 12px;
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 8px 4px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg button.active {
+      background: var(--card);
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: none;
+      background: var(--input-bg);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-sec {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    button, [role="tab"], .tab-btn, .month-btn, .pill-btn, .btn-ghost, .pocket-btn, .note-btn, .fab {
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .err-bar {
+      background: #FF3B30;
+      color: #fff;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      display: none;
+      word-break: break-word;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="err-bar" id="errBar"></div>
+    <header>
+      <h1>Keuangan</h1>
+      <div class="header-actions">
+        <button type="button" class="btn-ghost" id="btnSettings">Pengaturan</button>
+        <button type="button" class="btn-ghost" id="btnExport">Export CSV</button>
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="home">Utama</button>
+      <button type="button" class="tab-btn" data-tab="pockets">Transaksi</button>
+      <button type="button" class="tab-btn" data-tab="notes">Catatan</button>
+    </div>
+
+    <div class="month-bar">
+      <button type="button" class="month-btn" id="btnPrevMonth">&#8249;</button>
+      <span class="month-label" id="monthLabel">-</span>
+      <button type="button" class="month-btn" id="btnNextMonth">&#8250;</button>
+    </div>
+
+    <section id="tabHome">
+      <div class="card">
+        <div class="summary-top">
+          <span class="muted">Saldo Bulan Ini</span>
+          <button type="button" class="pill-btn" id="btnPrivacy">Sembunyikan</button>
+        </div>
+        <div class="balance-val" id="valBalance">Rp 0</div>
+        <div class="io-grid">
+          <div>
+            <div class="muted">Pemasukan</div>
+            <div class="io-val income" id="valIncome">Rp 0</div>
+          </div>
+          <div>
+            <div class="muted">Pengeluaran</div>
+            <div class="io-val expense" id="valExpense">Rp 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-hdr">
+        <span id="txCountLabel">Riwayat Transaksi</span>
+        <button type="button" class="link-btn" id="btnGoPockets">Pos Dana</button>
+      </div>
+      <div class="list-box" id="homeTxList"></div>
+    </section>
+
+    <section id="tabPockets" class="hidden">
+      <div class="section-hdr">
+        <span>Pos Dana</span>
+        <span id="pocketCountLabel">0 pos</span>
+      </div>
+      <div class="pocket-grid" id="pocketGrid"></div>
+
+      <div class="list-box hidden" id="pocketDetailBox">
+        <div class="row-item" style="background:var(--input-bg);">
+          <strong id="pocketDetailTitle">Rincian Pos</strong>
+          <button type="button" class="link-btn" id="btnClosePocketDetail">Tutup</button>
+        </div>
+        <div id="pocketDetailList"></div>
+      </div>
+    </section>
+
+    <section id="tabNotes" class="hidden">
+      <div id="notesList"></div>
+    </section>
+  </div>
+
+  <button type="button" class="fab" id="fabAdd" aria-label="Tambah">+</button>
+
+  <!-- Modal Transaksi -->
+  <div class="modal" id="txModal">
+    <div class="sheet">
+      <h2 id="txModalTitle">Catat Transaksi</h2>
+      <div class="seg" id="txTypeSeg">
+        <button type="button" class="active" data-type="expense">Keluar</button>
+        <button type="button" class="seg-btn" data-type="income">Masuk</button>
+        <button type="button" data-type="transfer">Pindah Saldo</button>
+      </div>
+      <form id="txForm">
+        <div class="field">
+          <label for="txAmount">Nominal (Rp)</label>
+          <input type="text" id="txAmount" inputmode="numeric" placeholder="0" required />
+        </div>
+        <div class="field" id="txPocketField">
+          <label for="txPocket">Pos Dana</label>
+          <select id="txPocket"></select>
+        </div>
+        <div class="hidden" id="txTransferFields">
+          <div class="field">
+            <label for="txFrom">Dari Pos</label>
+            <select id="txFrom"></select>
+          </div>
+          <div class="field">
+            <label for="txTo">Ke Pos</label>
+            <select id="txTo"></select>
+          </div>
+        </div>
+        <div class="field" id="txCatField">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <label for="txCategory" style="margin:0;">Kategori</label>
+            <button type="button" class="link-btn" id="btnOpenCat">+ Kelola Kategori</button>
+          </div>
+          <select id="txCategory"></select>
+        </div>
+        <div class="field">
+          <label for="txNote">Catatan (opsional)</label>
+          <input type="text" id="txNote" />
+        </div>
+        <div class="field">
+          <label for="txDate">Tanggal</label>
+          <input type="date" id="txDate" required />
+        </div>
+        <button type="submit" class="btn-primary">Simpan</button>
+        <button type="button" class="btn-sec" id="btnCancelTx">Batal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Kategori -->
+  <div class="modal" id="catModal">
+    <div class="sheet">
+      <h2>Kelola Kategori</h2>
+      <div class="seg" id="catTypeSeg" style="grid-template-columns:1fr 1fr;">
+        <button type="button" class="active" data-cattype="expense">Pengeluaran</button>
+        <button type="button" data-cattype="income">Pemasukan</button>
+      </div>
+      <form id="catAddForm" style="display:flex;gap:8px;margin-bottom:10px;">
+        <input type="text" id="catNewInput" placeholder="Nama kategori" required style="flex:1;border:none;background:var(--input-bg);color:var(--text);border-radius:12px;padding:10px 12px;font-size:15px;" />
+        <button type="submit" class="btn-primary" style="width:auto;margin:0;padding:0 14px;">Tambah</button>
+      </form>
+      <div class="list-box" id="catList"></div>
+      <button type="button" class="btn-sec" id="btnCloseCat">Selesai</button>
+    </div>
+  </div>
+
+  <!-- Modal Catatan Murni -->
+  <div class="modal" id="noteModal">
+    <div class="sheet">
+      <h2 id="noteModalTitle">Tambah Catatan</h2>
+      <form id="noteForm">
+        <div class="field">
+          <label for="noteTitle">Judul / Nama</label>
+          <input type="text" id="noteTitle" required />
+        </div>
+        <div class="field">
+          <label for="noteAmount">Nominal (Rp, opsional)</label>
+          <input type="text" id="noteAmount" inputmode="numeric" placeholder="0" />
+        </div>
+        <div class="field">
+          <label for="noteDate">Tanggal</label>
+          <input type="date" id="noteDate" required />
+        </div>
+        <div class="field">
+          <label for="noteDesc">Catatan tambahan (opsional)</label>
+          <input type="text" id="noteDesc" />
+        </div>
+        <button type="submit" class="btn-primary">Simpan Catatan</button>
+        <button type="button" class="btn-sec hidden" id="btnDeleteNote" style="color:var(--expense);">Hapus Catatan</button>
+        <button type="button" class="btn-sec" id="btnCancelNote">Batal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan -->
+  <div class="modal" id="settingsModal">
+    <div class="sheet">
+      <h2>Pengaturan</h2>
+      <div class="section-hdr"><span>Pos Dana</span></div>
+      <form id="pocketAddForm" style="display:flex;gap:8px;margin-bottom:10px;">
+        <input type="text" id="pocketNewInput" placeholder="Nama pos baru" required style="flex:1;border:none;background:var(--input-bg);color:var(--text);border-radius:12px;padding:10px 12px;font-size:15px;" />
+        <button type="submit" class="btn-primary" style="width:auto;margin:0;padding:0 14px;">Tambah</button>
+      </form>
+      <div class="list-box" id="settingsPocketList"></div>
+      <button type="button" class="btn-sec" id="btnResetAll" style="color:var(--expense);">Reset Semua Data</button>
+      <button type="button" class="btn-sec" id="btnCloseSettings">Tutup</button>
+    </div>
+  </div>
+
+  <!-- Modal Export CSV (iOS safe) -->
+  <div class="modal" id="exportModal">
+    <div class="sheet">
+      <h2>Export CSV</h2>
+      <p class="muted" style="margin:0 0 8px 0;">Salin teks di bawah lalu tempel ke Excel / Numbers / Sheets.</p>
+      <textarea id="exportArea" readonly rows="9"></textarea>
+      <button type="button" class="btn-primary" id="btnCopyCsv">Salin CSV</button>
+      <button type="button" class="btn-sec" id="btnCloseExport">Tutup</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      window.addEventListener("error", function (ev) {
+        var b = document.getElementById("errBar");
+        if (b) { b.style.display = "block"; b.textContent = "JS Error: " + (ev.message || ""); }
+      });
+      var STORAGE_KEY = "keuangan_clean_v2";
+      var MONTHS = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+      var DEFAULT_CATS = {
+        expense: ["Makan & Jajan", "Transport & Bensin", "Listrik", "Belanja", "Arisan", "Sumbangan", "Lainnya"],
+        income: ["Gaji", "Usaha", "Bonus", "Lainnya"]
+      };
+
+      function todayISO() {
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function esc(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function fmtRp(n) {
+        var v = Number(n) || 0;
+        return (v < 0 ? "-" : "") + "Rp " + Math.abs(Math.round(v)).toLocaleString("id-ID");
+      }
+
+      function fmtDigits(v) {
+        var d = String(v || "").replace(/\D/g, "");
+        return d ? Number(d).toLocaleString("id-ID") : "";
+      }
+
+      function parseDigits(v) {
+        return Number(String(v || "").replace(/\D/g, "")) || 0;
+      }
+
+      function fmtDate(iso) {
+        var p = String(iso || "").split("-");
+        return p.length === 3 ? (p[2] + "/" + p[1] + "/" + p[0]) : (iso || "-");
+      }
+
+      function loadState() {
+        var def = {
+          transactions: [],
+          notes: [],
+          pockets: [{ id: "main", name: "Saldo Utama" }],
+          categories: {
+            expense: DEFAULT_CATS.expense.slice(),
+            income: DEFAULT_CATS.income.slice()
+          },
+          hideBalance: false
+        };
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return def;
+          var p = JSON.parse(raw);
+          if (!p || typeof p !== "object") return def;
+          if (Array.isArray(p.transactions)) def.transactions = p.transactions;
+          if (Array.isArray(p.notes)) def.notes = p.notes;
+          if (Array.isArray(p.pockets) && p.pockets.length) def.pockets = p.pockets;
+          if (p.categories && Array.isArray(p.categories.expense) && Array.isArray(p.categories.income)) {
+            def.categories = p.categories;
+          }
+          def.hideBalance = !!p.hideBalance;
+        } catch (e) {}
+        return def;
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      var state = loadState();
+      var curMonth = new Date();
+      var activeTab = "home";
+      var txType = "expense";
+      var editTxId = null;
+      var catType = "expense";
+      var editNoteId = null;
+      var selectedPocket = null;
+
+      function money(n, prefix) {
+        if (state.hideBalance) return (prefix || "") + "Rp •••••••";
+        return (prefix || "") + fmtRp(n);
+      }
+
+      function pocketMap() {
+        var m = {};
+        state.pockets.forEach(function (p) { m[p.id] = p.name; });
+        return m;
+      }
+
+      function computePocketTotals() {
+        var t = {};
+        state.pockets.forEach(function (p) { t[p.id] = 0; });
+        var fallback = state.pockets[0] ? state.pockets[0].id : "main";
+        state.transactions.forEach(function (tx) {
+          var amt = Number(tx.amount) || 0;
+          if (tx.type === "income") {
+            var k = t[tx.pocket] !== undefined ? tx.pocket : fallback;
+            t[k] += amt;
+          } else if (tx.type === "expense") {
+            var ke = t[tx.pocket] !== undefined ? tx.pocket : fallback;
+            t[ke] -= amt;
+          } else if (tx.type === "transfer") {
+            if (t[tx.fromPocket] !== undefined) t[tx.fromPocket] -= amt;
+            if (t[tx.toPocket] !== undefined) t[tx.toPocket] += amt;
+          }
+        });
+        return t;
+      }
+
+      function syncPocketSelects() {
+        var opts = state.pockets.map(function (p) {
+          return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>';
+        }).join("");
+        ["txPocket", "txFrom", "txTo"].forEach(function (id) {
+          var el = document.getElementById(id);
+          var prev = el.value;
+          el.innerHTML = opts;
+          if (prev && state.pockets.some(function (p) { return p.id === prev; })) el.value = prev;
+        });
+        if (state.pockets.length > 1 && document.getElementById("txTo").value === document.getElementById("txFrom").value) {
+          document.getElementById("txTo").value = state.pockets[1].id;
+        }
+      }
+
+      function renderCatOptions(sel) {
+        if (txType === "transfer") return;
+        var list = (state.categories[txType] || []).slice().sort(function (a, b) {
+          return a.localeCompare(b, "id", { sensitivity: "base" });
+        });
+        var el = document.getElementById("txCategory");
+        el.innerHTML = list.map(function (c) {
+          return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+        }).join("");
+        if (sel && list.indexOf(sel) !== -1) el.value = sel;
+      }
+
+      function setTxType(t) {
+        txType = t;
+        document.querySelectorAll("#txTypeSeg button").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-type") === t);
+        });
+        var isTr = t === "transfer";
+        document.getElementById("txPocketField").classList.toggle("hidden", isTr);
+        document.getElementById("txCatField").classList.toggle("hidden", isTr);
+        document.getElementById("txTransferFields").classList.toggle("hidden", !isTr);
+        if (!isTr) renderCatOptions();
+      }
+
+      function openTxModal(id) {
+        editTxId = id || null;
+        syncPocketSelects();
+        if (editTxId) {
+          var tx = state.transactions.find(function (x) { return x.id === editTxId; });
+          if (!tx) return;
+          document.getElementById("txModalTitle").textContent = "Edit Transaksi";
+          setTxType(tx.type || "expense");
+          document.getElementById("txAmount").value = fmtDigits(tx.amount);
+          document.getElementById("txNote").value = tx.note || "";
+          document.getElementById("txDate").value = tx.date || todayISO();
+          if (tx.type === "transfer") {
+            document.getElementById("txFrom").value = tx.fromPocket || state.pockets[0].id;
+            document.getElementById("txTo").value = tx.toPocket || state.pockets[0].id;
+          } else {
+            document.getElementById("txPocket").value = tx.pocket || state.pockets[0].id;
+            renderCatOptions(tx.category);
+          }
+        } else {
+          document.getElementById("txModalTitle").textContent = "Catat Transaksi";
+          setTxType("expense");
+          document.getElementById("txAmount").value = "";
+          document.getElementById("txNote").value = "";
+          document.getElementById("txDate").value = todayISO();
+          document.getElementById("txPocket").value = state.pockets[0].id;
+        }
+        document.getElementById("txModal").classList.add("open");
+      }
+
+      function openNoteModal(id) {
+        editNoteId = id || null;
+        if (editNoteId) {
+          var n = state.notes.find(function (x) { return String(x.id) === String(editNoteId); });
+          if (!n) return;
+          document.getElementById("noteModalTitle").textContent = "Edit Catatan";
+          document.getElementById("noteTitle").value = n.title || "";
+          document.getElementById("noteAmount").value = n.amount ? fmtDigits(n.amount) : "";
+          document.getElementById("noteDate").value = n.date || todayISO();
+          document.getElementById("noteDesc").value = n.desc || "";
+          document.getElementById("btnDeleteNote").classList.remove("hidden");
+        } else {
+          document.getElementById("noteModalTitle").textContent = "Tambah Catatan";
+          document.getElementById("noteTitle").value = "";
+          document.getElementById("noteAmount").value = "";
+          document.getElementById("noteDate").value = todayISO();
+          document.getElementById("noteDesc").value = "";
+          document.getElementById("btnDeleteNote").classList.add("hidden");
+        }
+        document.getElementById("noteModal").classList.add("open");
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll(".tab-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+        });
+        document.getElementById("tabHome").classList.toggle("hidden", tab !== "home");
+        document.getElementById("tabPockets").classList.toggle("hidden", tab !== "pockets");
+        document.getElementById("tabNotes").classList.toggle("hidden", tab !== "notes");
+        render();
+      }
+
+      function render() {
+        var y = curMonth.getFullYear();
+        var m = curMonth.getMonth();
+        document.getElementById("monthLabel").textContent = MONTHS[m] + " " + y;
+        document.getElementById("btnPrivacy").textContent = state.hideBalance ? "Tampilkan" : "Sembunyikan";
+
+        var monthTx = state.transactions.filter(function (tx) {
+          var d = new Date((tx.date || todayISO()) + "T00:00:00");
+          return d.getFullYear() === y && d.getMonth() === m;
+        }).sort(function (a, b) {
+          return String(b.date || "").localeCompare(String(a.date || "")) || ((b.id || 0) - (a.id || 0));
+        });
+
+        var inc = 0, exp = 0;
+        monthTx.forEach(function (tx) {
+          if (tx.type === "income") inc += Number(tx.amount) || 0;
+          else if (tx.type === "expense") exp += Number(tx.amount) || 0;
+        });
+
+        var totals = computePocketTotals();
+        var totalBal = Object.keys(totals).reduce(function (s, k) { return s + (totals[k] || 0); }, 0);
+        document.getElementById("valBalance").textContent = money(totalBal);
+        document.getElementById("valIncome").textContent = money(inc);
+        document.getElementById("valExpense").textContent = money(exp);
+        document.getElementById("txCountLabel").textContent = "Riwayat Transaksi (" + monthTx.length + ")";
+
+        var pMap = pocketMap();
+        var homeList = document.getElementById("homeTxList");
+        if (!monthTx.length) {
+          homeList.innerHTML = '<div class="empty">Belum ada transaksi di bulan ini. Tap + untuk menambah.</div>';
+        } else {
+          homeList.innerHTML = monthTx.map(function (tx) {
+            var isTr = tx.type === "transfer";
+            var isInc = tx.type === "income";
+            var title = isTr
+              ? ("Pindah: " + esc(pMap[tx.fromPocket] || "Pos") + " -> " + esc(pMap[tx.toPocket] || "Pos"))
+              : esc(tx.category || "Lainnya");
+            var sub = fmtDate(tx.date) + " · " + (isTr ? "Transfer" : esc(pMap[tx.pocket] || "Saldo Utama")) + (tx.note ? (" · " + esc(tx.note)) : "");
+            var cls = isTr ? "" : (isInc ? "income" : "expense");
+            var pfx = isTr ? "" : (isInc ? "+" : "-");
+            return (
+              '<div class="row-item">' +
+                '<div class="row-main"><div class="row-title">' + title + '</div><div class="row-sub">' + sub + '</div></div>' +
+                '<div class="row-actions">' +
+                  '<span class="amt ' + cls + '">' + money(tx.amount, pfx) + '</span>' +
+                  '<button type="button" class="mini-btn" data-edit-tx="' + tx.id + '">Edit</button>' +
+                  '<button type="button" class="mini-btn del" data-del-tx="' + tx.id + '">&#128465;</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+        }
+
+        // Pockets tab
+        var sortedPockets = state.pockets.slice().sort(function (a, b) {
+          return a.name.localeCompare(b.name, "id", { sensitivity: "base" });
+        });
+        document.getElementById("pocketCountLabel").textContent = sortedPockets.length + " pos";
+        document.getElementById("pocketGrid").innerHTML = sortedPockets.map(function (p) {
+          var active = selectedPocket === p.id ? " active" : "";
+          return (
+            '<button type="button" class="pocket-btn' + active + '" data-sel-pocket="' + esc(p.id) + '">' +
+              '<div class="muted">' + esc(p.name) + '</div>' +
+              '<div style="font-size:15px;font-weight:700;margin-top:4px;">' + money(totals[p.id] || 0) + '</div>' +
+            '</button>'
+          );
+        }).join("");
+
+        var detBox = document.getElementById("pocketDetailBox");
+        if (selectedPocket && pMap[selectedPocket]) {
+          detBox.classList.remove("hidden");
+          document.getElementById("pocketDetailTitle").textContent = pMap[selectedPocket] + " · " + money(totals[selectedPocket] || 0);
+          var pItems = monthTx.filter(function (tx) {
+            return tx.pocket === selectedPocket || tx.fromPocket === selectedPocket || tx.toPocket === selectedPocket;
+          });
+          document.getElementById("pocketDetailList").innerHTML = pItems.length ? pItems.map(function (tx) {
+            var isTr = tx.type === "transfer";
+            var isInc = tx.type === "income";
+            var title = isTr
+              ? ("Pindah: " + esc(pMap[tx.fromPocket] || "Pos") + " -> " + esc(pMap[tx.toPocket] || "Pos"))
+              : esc(tx.category || "Lainnya");
+            return (
+              '<div class="row-item">' +
+                '<div class="row-main"><div class="row-title">' + title + '</div><div class="row-sub">' + fmtDate(tx.date) + (tx.note ? (" · " + esc(tx.note)) : "") + '</div></div>' +
+                '<span class="amt ' + (isInc ? "income" : (isTr ? "" : "expense")) + '">' + money(tx.amount, isInc ? "+" : (isTr ? "" : "-")) + '</span>' +
+              '</div>'
+            );
+          }).join("") : '<div class="empty">Belum ada transaksi di pos ini pada bulan ini.</div>';
+        } else {
+          detBox.classList.add("hidden");
+        }
+
+        // Notes tab (pure notes)
+        var notesBox = document.getElementById("notesList");
+        if (!state.notes.length) {
+          notesBox.innerHTML = '<div class="card empty">Belum ada catatan. Tap + untuk menambah catatan.</div>';
+        } else {
+          var sortedNotes = state.notes.slice().sort(function (a, b) { return (b.seq || 0) - (a.seq || 0); });
+          notesBox.innerHTML = sortedNotes.map(function (n) {
+            var badge = n.amount > 0 ? '<span class="note-badge">' + fmtRp(n.amount) + '</span>' : '';
+            var sub = fmtDate(n.date) + (n.desc ? (" · " + esc(n.desc)) : "");
+            return (
+              '<div class="note-card">' +
+                '<div class="note-top"><strong style="font-size:15px;">' + esc(n.title) + '</strong>' + badge + '</div>' +
+                '<div class="muted" style="margin-top:4px;">' + sub + '</div>' +
+                '<div class="note-actions">' +
+                  '<button type="button" class="note-btn" data-edit-note="' + esc(n.id) + '">Edit</button>' +
+                  '<button type="button" class="note-btn danger" data-del-note="' + esc(n.id) + '">Hapus</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+        }
+      }
+
+      function renderCatList() {
+        document.querySelectorAll("#catTypeSeg button").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-cattype") === catType);
+        });
+        var list = state.categories[catType] || [];
+        document.getElementById("catList").innerHTML = list.map(function (c, i) {
+          return (
+            '<div class="row-item">' +
+              '<div class="row-title">' + esc(c) + '</div>' +
+              '<div class="row-actions">' +
+                (list.length > 1 ? '<button type="button" class="mini-btn del" data-del-cat="' + i + '">&#128465;</button>' : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderSettingsPockets() {
+        document.getElementById("settingsPocketList").innerHTML = state.pockets.map(function (p, i) {
+          var canDel = p.id !== "main" && state.pockets.length > 1;
+          return (
+            '<div class="row-item">' +
+              '<div class="row-title">' + esc(p.name) + '</div>' +
+              '<div class="row-actions">' +
+                '<button type="button" class="mini-btn" data-edit-p="' + i + '">Edit</button>' +
+                (canDel ? '<button type="button" class="mini-btn del" data-del-p="' + i + '">&#128465;</button>' : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      // Event bindings
+      document.querySelectorAll(".tab-btn").forEach(function (b) {
+        b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
+      });
+      document.getElementById("btnPrevMonth").addEventListener("click", function () { curMonth.setMonth(curMonth.getMonth() - 1); render(); });
+      document.getElementById("btnNextMonth").addEventListener("click", function () { curMonth.setMonth(curMonth.getMonth() + 1); render(); });
+      document.getElementById("btnPrivacy").addEventListener("click", function () { state.hideBalance = !state.hideBalance; saveState(); render(); });
+      document.getElementById("btnGoPockets").addEventListener("click", function () { switchTab("pockets"); });
+      document.getElementById("btnClosePocketDetail").addEventListener("click", function () { selectedPocket = null; render(); });
+      document.getElementById("fabAdd").addEventListener("click", function () {
+        if (activeTab === "notes") openNoteModal(null);
+        else openTxModal(null);
+      });
+
+      document.getElementById("txAmount").addEventListener("input", function () { this.value = fmtDigits(this.value); });
+      document.getElementById("noteAmount").addEventListener("input", function () { this.value = fmtDigits(this.value); });
+
+      document.querySelectorAll("#txTypeSeg button").forEach(function (b) {
+        b.addEventListener("click", function () { setTxType(b.getAttribute("data-type")); });
+      });
+
+      document.getElementById("txForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var amt = parseDigits(document.getElementById("txAmount").value);
+        if (!amt) { alert("Masukkan nominal lebih dari 0."); return; }
+        var obj;
+        if (txType === "transfer") {
+          var f = document.getElementById("txFrom").value;
+          var t = document.getElementById("txTo").value;
+          if (f === t) { alert("Pos asal dan tujuan tidak boleh sama."); return; }
+          obj = { id: editTxId || Date.now(), type: "transfer", amount: amt, fromPocket: f, toPocket: t, note: document.getElementById("txNote").value.trim(), date: document.getElementById("txDate").value };
+        } else {
+          obj = { id: editTxId || Date.now(), type: txType, amount: amt, pocket: document.getElementById("txPocket").value, category: document.getElementById("txCategory").value, note: document.getElementById("txNote").value.trim(), date: document.getElementById("txDate").value };
+        }
+        if (editTxId) state.transactions = state.transactions.map(function (x) { return x.id === editTxId ? obj : x; });
+        else state.transactions.push(obj);
+        saveState();
+        document.getElementById("txModal").classList.remove("open");
+        render();
+      });
+
+      document.getElementById("btnCancelTx").addEventListener("click", function () { document.getElementById("txModal").classList.remove("open"); });
+
+      document.getElementById("homeTxList").addEventListener("click", function (e) {
+        var editBtn = e.target.closest("[data-edit-tx]");
+        if (editBtn) { openTxModal(Number(editBtn.getAttribute("data-edit-tx"))); return; }
+        var delBtn = e.target.closest("[data-del-tx]");
+        if (delBtn) {
+          var id = Number(delBtn.getAttribute("data-del-tx"));
+          state.transactions = state.transactions.filter(function (x) { return x.id !== id; });
+          saveState(); render();
+        }
+      });
+
+      document.getElementById("pocketGrid").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-sel-pocket]");
+        if (!btn) return;
+        var pid = btn.getAttribute("data-sel-pocket");
+        selectedPocket = selectedPocket === pid ? null : pid;
+        render();
+      });
+
+      document.getElementById("btnOpenCat").addEventListener("click", function () {
+        catType = txType === "income" ? "income" : "expense";
+        document.getElementById("catNewInput").value = "";
+        renderCatList();
+        document.getElementById("catModal").classList.add("open");
+      });
+      document.getElementById("btnCloseCat").addEventListener("click", function () { document.getElementById("catModal").classList.remove("open"); });
+      document.querySelectorAll("#catTypeSeg button").forEach(function (b) {
+        b.addEventListener("click", function () { catType = b.getAttribute("data-cattype"); renderCatList(); });
+      });
+      document.getElementById("catAddForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = document.getElementById("catNewInput").value.trim();
+        if (!name) return;
+        if (state.categories[catType].indexOf(name) === -1) state.categories[catType].push(name);
+        saveState();
+        document.getElementById("catNewInput").value = "";
+        renderCatList();
+        renderCatOptions(name);
+      });
+      document.getElementById("catList").addEventListener("click", function (e) {
+        var delBtn = e.target.closest("[data-del-cat]");
+        if (!delBtn) return;
+        state.categories[catType].splice(Number(delBtn.getAttribute("data-del-cat")), 1);
+        saveState(); renderCatList(); renderCatOptions();
+      });
+
+      document.getElementById("noteForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var title = document.getElementById("noteTitle").value.trim();
+        if (!title) return;
+        var maxSeq = state.notes.reduce(function (m, x) { return Math.max(m, Number(x.seq) || 0); }, 0);
+        var obj = {
+          id: editNoteId || ("n_" + Date.now()),
+          seq: editNoteId ? (state.notes.find(function (x) { return String(x.id) === String(editNoteId); }) || {}).seq || (maxSeq + 1) : (maxSeq + 1),
+          title: title,
+          amount: parseDigits(document.getElementById("noteAmount").value),
+          date: document.getElementById("noteDate").value,
+          desc: document.getElementById("noteDesc").value.trim()
+        };
+        if (editNoteId) state.notes = state.notes.map(function (x) { return String(x.id) === String(editNoteId) ? obj : x; });
+        else state.notes.push(obj);
+        saveState();
+        document.getElementById("noteModal").classList.remove("open");
+        render();
+      });
+      document.getElementById("btnCancelNote").addEventListener("click", function () { document.getElementById("noteModal").classList.remove("open"); });
+      document.getElementById("btnDeleteNote").addEventListener("click", function () {
+        if (!editNoteId) return;
+        state.notes = state.notes.filter(function (x) { return String(x.id) !== String(editNoteId); });
+        saveState();
+        document.getElementById("noteModal").classList.remove("open");
+        render();
+      });
+      document.getElementById("notesList").addEventListener("click", function (e) {
+        var ed = e.target.closest("[data-edit-note]");
+        if (ed) { openNoteModal(ed.getAttribute("data-edit-note")); return; }
+        var dl = e.target.closest("[data-del-note]");
+        if (dl) {
+          var id = dl.getAttribute("data-del-note");
+          state.notes = state.notes.filter(function (x) { return String(x.id) !== String(id); });
+          saveState(); render();
+        }
+      });
+
+      document.getElementById("btnSettings").addEventListener("click", function () {
+        document.getElementById("pocketNewInput").value = "";
+        renderSettingsPockets();
+        document.getElementById("settingsModal").classList.add("open");
+      });
+      document.getElementById("btnCloseSettings").addEventListener("click", function () { document.getElementById("settingsModal").classList.remove("open"); });
+      document.getElementById("pocketAddForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = document.getElementById("pocketNewInput").value.trim();
+        if (!name) return;
+        state.pockets.push({ id: "pos_" + Date.now(), name: name });
+        saveState();
+        document.getElementById("pocketNewInput").value = "";
+        renderSettingsPockets(); render();
+      });
+      document.getElementById("settingsPocketList").addEventListener("click", function (e) {
+        var ed = e.target.closest("[data-edit-p]");
+        if (ed) {
+          var idx = Number(ed.getAttribute("data-edit-p"));
+          var next = prompt("Ubah nama pos:", state.pockets[idx].name);
+          if (next && next.trim()) { state.pockets[idx].name = next.trim(); saveState(); renderSettingsPockets(); render(); }
+          return;
+        }
+        var dl = e.target.closest("[data-del-p]");
+        if (dl) {
+          var i = Number(dl.getAttribute("data-del-p"));
+          if (state.pockets[i].id === "main") return;
+          state.pockets.splice(i, 1);
+          saveState(); renderSettingsPockets(); render();
+        }
+      });
+      document.getElementById("btnResetAll").addEventListener("click", function () {
+        if (!confirm("Reset semua data?")) return;
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state = loadState();
+        document.getElementById("settingsModal").classList.remove("open");
+        render();
+      });
+
+      document.getElementById("btnExport").addEventListener("click", function () {
+        if (!state.transactions.length) { alert("Belum ada transaksi untuk diexport."); return; }
+        var pMap = pocketMap();
+        var lines = ["No,Tanggal,Jenis,Pos,Kategori,Catatan,Nominal"];
+        state.transactions.forEach(function (tx, i) {
+          var jenis = tx.type === "income" ? "Masuk" : (tx.type === "transfer" ? "Pindah Saldo" : "Keluar");
+          var pos = tx.type === "transfer" ? ((pMap[tx.fromPocket] || "") + " -> " + (pMap[tx.toPocket] || "")) : (pMap[tx.pocket] || "Saldo Utama");
+          lines.push([i + 1, tx.date || "", jenis, pos, tx.category || "-", tx.note || "-", Number(tx.amount) || 0].map(function (v) {
+            return '"' + String(v).replace(/"/g, '""') + '"';
+          }).join(","));
+        });
+        document.getElementById("exportArea").value = lines.join("\n");
+        document.getElementById("exportModal").classList.add("open");
+      });
+      document.getElementById("btnCopyCsv").addEventListener("click", function () {
+        var ta = document.getElementById("exportArea");
+        ta.select();
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).catch(function () {});
+        try { document.execCommand("copy"); } catch (e) {}
+        alert("CSV disalin.");
+      });
+      document.getElementById("btnCloseExport").addEventListener("click", function () { document.getElementById("exportModal").classList.remove("open"); });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
