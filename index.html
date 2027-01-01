@@ -816,10 +816,7 @@
           </div>
         </div>
         <div class="field" id="txCatField">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <label for="txCategory" style="margin:0;">Kategori</label>
-            <button type="button" class="link-btn" id="btnOpenCat">+ Kelola Kategori</button>
-          </div>
+          <label for="txCategory">Kategori</label>
           <select id="txCategory"></select>
         </div>
         <div class="field">
@@ -895,6 +892,16 @@
         <button type="submit" class="btn-primary" style="width:auto;margin:0;padding:0 14px;">Tambah</button>
       </form>
       <div class="list-box" id="settingsPocketList"></div>
+      <div class="section-hdr" style="margin-top:14px;"><span>Kategori</span></div>
+      <div class="seg" id="settingsCatTypeSeg" style="grid-template-columns:1fr 1fr;">
+        <button type="button" class="active" data-scattype="expense">Pengeluaran</button>
+        <button type="button" data-scattype="income">Pemasukan</button>
+      </div>
+      <form id="settingsCatAddForm" style="display:flex;gap:8px;margin-bottom:10px;">
+        <input type="text" id="settingsCatNewInput" placeholder="Nama kategori baru" required style="flex:1;border:none;background:var(--input-bg);color:var(--text);border-radius:12px;padding:10px 12px;font-size:15px;" />
+        <button type="submit" class="btn-primary" style="width:auto;margin:0;padding:0 14px;">Tambah</button>
+      </form>
+      <div class="list-box" id="settingsCatList"></div>
       <button type="button" class="btn-sec" id="btnResetAll" style="color:var(--expense);">Reset Semua Data</button>
       <button type="button" class="btn-sec" id="btnCloseSettings">Tutup</button>
     </div>
@@ -1374,6 +1381,28 @@
         }).join("");
       }
 
+      var settingsCatType = "expense";
+      function renderSettingsCategories() {
+        document.querySelectorAll("#settingsCatTypeSeg button").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-scattype") === settingsCatType);
+        });
+        var list = (state.categories[settingsCatType] || []).slice().sort(function (a, b) {
+          return a.localeCompare(b, "id", { sensitivity: "base" });
+        });
+        document.getElementById("settingsCatList").innerHTML = list.map(function (c) {
+          var realIdx = state.categories[settingsCatType].indexOf(c);
+          return (
+            '<div class="row-item">' +
+              '<div class="row-title">' + esc(c) + '</div>' +
+              '<div class="row-actions">' +
+                '<button type="button" class="mini-btn" data-edit-sc="' + realIdx + '">Edit</button>' +
+                (state.categories[settingsCatType].length > 1 ? '<button type="button" class="mini-btn del" data-del-sc="' + realIdx + '">&#128465;</button>' : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
       // Event bindings
       document.querySelectorAll(".tab-btn").forEach(function (b) {
         b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
@@ -1524,8 +1553,57 @@
 
       document.getElementById("btnSettings").addEventListener("click", function () {
         document.getElementById("pocketNewInput").value = "";
+        document.getElementById("settingsCatNewInput").value = "";
         renderSettingsPockets();
+        renderSettingsCategories();
         document.getElementById("settingsModal").classList.add("open");
+      });
+      document.querySelectorAll("#settingsCatTypeSeg button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          settingsCatType = b.getAttribute("data-scattype");
+          renderSettingsCategories();
+        });
+      });
+      document.getElementById("settingsCatAddForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = document.getElementById("settingsCatNewInput").value.trim();
+        if (!name) return;
+        if (state.categories[settingsCatType].indexOf(name) === -1) state.categories[settingsCatType].push(name);
+        saveState();
+        document.getElementById("settingsCatNewInput").value = "";
+        renderSettingsCategories();
+        renderCatOptions();
+        render();
+      });
+      document.getElementById("settingsCatList").addEventListener("click", function (e) {
+        var ed = e.target.closest("[data-edit-sc]");
+        if (ed) {
+          var idx = Number(ed.getAttribute("data-edit-sc"));
+          var oldName = state.categories[settingsCatType][idx];
+          var next = prompt("Ubah nama kategori:", oldName);
+          if (next && next.trim()) {
+            var newName = next.trim();
+            state.categories[settingsCatType][idx] = newName;
+            state.transactions.forEach(function (tx) {
+              if (tx.type === settingsCatType && tx.category === oldName) tx.category = newName;
+            });
+            saveState();
+            renderSettingsCategories();
+            renderCatOptions();
+            render();
+          }
+          return;
+        }
+        var dl = e.target.closest("[data-del-sc]");
+        if (dl) {
+          var i = Number(dl.getAttribute("data-del-sc"));
+          if (state.categories[settingsCatType].length <= 1) return;
+          state.categories[settingsCatType].splice(i, 1);
+          saveState();
+          renderSettingsCategories();
+          renderCatOptions();
+          render();
+        }
       });
       document.getElementById("btnCloseSettings").addEventListener("click", function () { document.getElementById("settingsModal").classList.remove("open"); });
       document.getElementById("pocketAddForm").addEventListener("submit", function (e) {
