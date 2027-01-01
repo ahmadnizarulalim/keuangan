@@ -1153,7 +1153,11 @@
             return (
               '<div class="row-item">' +
                 '<div class="row-main"><div class="row-title">' + title + '</div><div class="row-sub">' + fmtDate(tx.date) + (tx.note ? (" · " + esc(tx.note)) : "") + '</div></div>' +
-                '<span class="amt ' + (isInc ? "income" : (isTr ? "" : "expense")) + '">' + money(tx.amount, isInc ? "+" : (isTr ? "" : "-")) + '</span>' +
+                '<div class="row-actions">' +
+                  '<span class="amt ' + (isInc ? "income" : (isTr ? "" : "expense")) + '">' + money(tx.amount, isInc ? "+" : (isTr ? "" : "-")) + '</span>' +
+                  '<button type="button" class="mini-btn" data-edit-tx="' + tx.id + '">Edit</button>' +
+                  '<button type="button" class="mini-btn del" data-del-tx="' + tx.id + '">&#128465;</button>' +
+                '</div>' +
               '</div>'
             );
           }).join("") : '<div class="empty">Belum ada transaksi di pos ini pada bulan ini.</div>';
@@ -1218,7 +1222,11 @@
             return (
               '<div class="row-item">' +
                 '<div class="row-main"><div class="row-title">' + esc(pMap[tx.pocket] || "Saldo Utama") + '</div><div class="row-sub">' + fmtDate(tx.date) + (tx.note ? (" · " + esc(tx.note)) : "") + '</div></div>' +
-                '<span class="amt ' + (isInc ? "income" : "expense") + '">' + money(tx.amount, isInc ? "+" : "-") + '</span>' +
+                '<div class="row-actions">' +
+                  '<span class="amt ' + (isInc ? "income" : "expense") + '">' + money(tx.amount, isInc ? "+" : "-") + '</span>' +
+                  '<button type="button" class="mini-btn" data-edit-tx="' + tx.id + '">Edit</button>' +
+                  '<button type="button" class="mini-btn del" data-del-tx="' + tx.id + '">&#128465;</button>' +
+                '</div>' +
               '</div>'
             );
           }).join("") : '<div class="empty">Belum ada transaksi di kategori ini pada bulan ini.</div>';
@@ -1348,7 +1356,7 @@
 
       document.getElementById("btnCancelTx").addEventListener("click", function () { document.getElementById("txModal").classList.remove("open"); });
 
-      document.getElementById("homeTxList").addEventListener("click", function (e) {
+      function handleTxListClick(e) {
         var editBtn = e.target.closest("[data-edit-tx]");
         if (editBtn) { openTxModal(Number(editBtn.getAttribute("data-edit-tx"))); return; }
         var delBtn = e.target.closest("[data-del-tx]");
@@ -1357,7 +1365,10 @@
           state.transactions = state.transactions.filter(function (x) { return x.id !== id; });
           saveState(); render();
         }
-      });
+      }
+      document.getElementById("homeTxList").addEventListener("click", handleTxListClick);
+      document.getElementById("pocketDetailList").addEventListener("click", handleTxListClick);
+      document.getElementById("catDetailList").addEventListener("click", handleTxListClick);
 
       document.getElementById("pocketGrid").addEventListener("click", function (e) {
         var btn = e.target.closest("[data-sel-pocket]");
