@@ -613,13 +613,18 @@
       overscroll-behavior: contain;
       padding-bottom: 76px;
     }
-    body.app-locked #pocketDetailList {
-      flex: 1 1 auto;
-      min-height: 46dvh;
+    body.app-locked #tabPockets:not(.hidden) {
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
-      padding-bottom: 76px;
+      padding-bottom: 84px;
+    }
+    body.app-locked #pocketDetailList,
+    body.app-locked #catDetailList {
+      max-height: 40dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
     }
     body.app-locked #notesList {
       flex: 1 1 auto;
@@ -688,12 +693,26 @@
       </div>
       <div class="pocket-grid" id="pocketGrid"></div>
 
-      <div class="list-box hidden" id="pocketDetailBox">
+      <div class="list-box hidden" id="pocketDetailBox" style="margin-bottom:14px;">
         <div class="row-item" style="background:var(--input-bg);">
           <strong id="pocketDetailTitle">Rincian Pos</strong>
           <button type="button" class="link-btn" id="btnClosePocketDetail">Tutup</button>
         </div>
         <div id="pocketDetailList"></div>
+      </div>
+
+      <div class="section-hdr" style="margin-top:8px;">
+        <span>Per Kategori</span>
+        <span id="catSummaryCountLabel">0 kategori</span>
+      </div>
+      <div class="pocket-grid" id="catSummaryGrid"></div>
+
+      <div class="list-box hidden" id="catDetailBox">
+        <div class="row-item" style="background:var(--input-bg);">
+          <strong id="catDetailTitle">Rincian Kategori</strong>
+          <button type="button" class="link-btn" id="btnCloseCatDetail">Tutup</button>
+        </div>
+        <div id="catDetailList"></div>
       </div>
     </section>
 
@@ -914,6 +933,7 @@
       var editNoteId = null;
       var noteKind = "note";
       var selectedPocket = null;
+      var selectedCat = null;
 
       function money(n, prefix) {
         if (state.hideBalance) return (prefix || "") + "Rp •••••••";
@@ -1141,6 +1161,71 @@
           detBox.classList.add("hidden");
         }
 
+        // Per Kategori (otomatis ikut semua kategori dari state.categories)
+        var catTotals = {};
+        var catListKeys = [];
+        var catSeen = {};
+        function addCatEntry(name, type) {
+          var key = type + "::" + name;
+          if (catSeen[key]) return;
+          catSeen[key] = true;
+          catTotals[key] = 0;
+          catListKeys.push({ key: key, name: name, type: type });
+        }
+        (state.categories.expense || []).forEach(function (c) { addCatEntry(c, "expense"); });
+        (state.categories.income || []).forEach(function (c) { addCatEntry(c, "income"); });
+        monthTx.forEach(function (tx) {
+          if (tx.type === "transfer") return;
+          var t = tx.type === "income" ? "income" : "expense";
+          var cname = tx.category || "Lainnya";
+          addCatEntry(cname, t);
+          var key = t + "::" + cname;
+          catTotals[key] = (catTotals[key] || 0) + (Number(tx.amount) || 0);
+        });
+        catListKeys.sort(function (a, b) {
+          return a.name.localeCompare(b.name, "id", { sensitivity: "base" }) || a.type.localeCompare(b.type);
+        });
+        document.getElementById("catSummaryCountLabel").textContent = catListKeys.length + " kategori";
+        document.getElementById("catSummaryGrid").innerHTML = catListKeys.map(function (c) {
+          var active = selectedCat === c.key ? " active" : "";
+          var isInc = c.type === "income";
+          var valCls = isInc ? "income" : "expense";
+          var typeLabel = isInc ? "Masuk" : "Keluar";
+          var val = catTotals[c.key] || 0;
+          return (
+            '<button type="button" class="pocket-btn' + active + '" data-sel-cat="' + esc(c.key) + '">' +
+              '<div class="muted" style="display:flex;justify-content:space-between;gap:4px;">' +
+                '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(c.name) + '</span>' +
+                '<span style="font-size:10px;opacity:0.8;">' + typeLabel + '</span>' +
+              '</div>' +
+              '<div class="' + (val > 0 ? valCls : '') + '" style="font-size:15px;font-weight:700;margin-top:4px;">' + money(val) + '</div>' +
+            '</button>'
+          );
+        }).join("");
+
+        var catDetBox = document.getElementById("catDetailBox");
+        if (selectedCat && catSeen[selectedCat]) {
+          var parts = selectedCat.split("::");
+          var sType = parts[0];
+          var sName = parts.slice(1).join("::");
+          catDetBox.classList.remove("hidden");
+          document.getElementById("catDetailTitle").textContent = sName + " · " + money(catTotals[selectedCat] || 0);
+          var cItems = monthTx.filter(function (tx) {
+            return tx.type === sType && (tx.category || "Lainnya") === sName;
+          });
+          document.getElementById("catDetailList").innerHTML = cItems.length ? cItems.map(function (tx) {
+            var isInc = tx.type === "income";
+            return (
+              '<div class="row-item">' +
+                '<div class="row-main"><div class="row-title">' + esc(pMap[tx.pocket] || "Saldo Utama") + '</div><div class="row-sub">' + fmtDate(tx.date) + (tx.note ? (" · " + esc(tx.note)) : "") + '</div></div>' +
+                '<span class="amt ' + (isInc ? "income" : "expense") + '">' + money(tx.amount, isInc ? "+" : "-") + '</span>' +
+              '</div>'
+            );
+          }).join("") : '<div class="empty">Belum ada transaksi di kategori ini pada bulan ini.</div>';
+        } else {
+          catDetBox.classList.add("hidden");
+        }
+
         // Notes tab (Catatan / Target / Utang)
         var notesBox = document.getElementById("notesList");
         if (!state.notes.length) {
@@ -1221,6 +1306,14 @@
       document.getElementById("btnNextMonth").addEventListener("click", function () { curMonth.setMonth(curMonth.getMonth() + 1); render(); });
       document.getElementById("btnPrivacy").addEventListener("click", function () { state.hideBalance = !state.hideBalance; saveState(); render(); });
       document.getElementById("btnClosePocketDetail").addEventListener("click", function () { selectedPocket = null; render(); });
+      document.getElementById("btnCloseCatDetail").addEventListener("click", function () { selectedCat = null; render(); });
+      document.getElementById("catSummaryGrid").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-sel-cat]");
+        if (!btn) return;
+        var ck = btn.getAttribute("data-sel-cat");
+        selectedCat = selectedCat === ck ? null : ck;
+        render();
+      });
       document.getElementById("fabAdd").addEventListener("click", function () {
         if (activeTab === "notes") openNoteModal(null);
         else openTxModal(null);
@@ -1414,7 +1507,7 @@
       document.addEventListener("touchmove", function (e) {
         if (e.target && e.target.closest && e.target.closest(".modal.open .sheet")) return;
         var area = e.target && e.target.closest
-          ? e.target.closest("#homeTxList, #pocketDetailList, #notesList")
+          ? e.target.closest("#homeTxList, #tabPockets, #pocketDetailList, #catDetailList, #notesList")
           : null;
         if (!area) e.preventDefault();
       }, { passive: false });
