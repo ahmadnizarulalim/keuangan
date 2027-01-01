@@ -833,23 +833,6 @@
     </div>
   </div>
 
-  <!-- Modal Kategori -->
-  <div class="modal" id="catModal">
-    <div class="sheet">
-      <h2>Kelola Kategori</h2>
-      <div class="seg" id="catTypeSeg" style="grid-template-columns:1fr 1fr;">
-        <button type="button" class="active" data-cattype="expense">Pengeluaran</button>
-        <button type="button" data-cattype="income">Pemasukan</button>
-      </div>
-      <form id="catAddForm" style="display:flex;gap:8px;margin-bottom:10px;">
-        <input type="text" id="catNewInput" placeholder="Nama kategori" required style="flex:1;border:none;background:var(--input-bg);color:var(--text);border-radius:12px;padding:10px 12px;font-size:15px;" />
-        <button type="submit" class="btn-primary" style="width:auto;margin:0;padding:0 14px;">Tambah</button>
-      </form>
-      <div class="list-box" id="catList"></div>
-      <button type="button" class="btn-sec" id="btnCloseCat">Selesai</button>
-    </div>
-  </div>
-
   <!-- Modal Catatan (Biasa / Target / Utang) -->
   <div class="modal" id="noteModal">
     <div class="sheet">
@@ -1479,32 +1462,7 @@
 
       });
 
-      document.getElementById("btnOpenCat").addEventListener("click", function () {
-        catType = txType === "income" ? "income" : "expense";
-        document.getElementById("catNewInput").value = "";
-        renderCatList();
-        document.getElementById("catModal").classList.add("open");
-      });
-      document.getElementById("btnCloseCat").addEventListener("click", function () { document.getElementById("catModal").classList.remove("open"); });
-      document.querySelectorAll("#catTypeSeg button").forEach(function (b) {
-        b.addEventListener("click", function () { catType = b.getAttribute("data-cattype"); renderCatList(); });
-      });
-      document.getElementById("catAddForm").addEventListener("submit", function (e) {
-        e.preventDefault();
-        var name = document.getElementById("catNewInput").value.trim();
-        if (!name) return;
-        if (state.categories[catType].indexOf(name) === -1) state.categories[catType].push(name);
-        saveState();
-        document.getElementById("catNewInput").value = "";
-        renderCatList();
-        renderCatOptions(name);
-      });
-      document.getElementById("catList").addEventListener("click", function (e) {
-        var delBtn = e.target.closest("[data-del-cat]");
-        if (!delBtn) return;
-        state.categories[catType].splice(Number(delBtn.getAttribute("data-del-cat")), 1);
-        saveState(); renderCatList(); renderCatOptions();
-      });
+
 
       document.getElementById("noteAmount").addEventListener("input", function () { this.value = fmtDigits(this.value); });
       document.getElementById("notePaid").addEventListener("input", function () { this.value = fmtDigits(this.value); });
