@@ -554,7 +554,6 @@
       padding-bottom: calc(env(safe-area-inset-bottom) + 14px);
     }
     body.app-locked #tabHome:not(.hidden),
-    body.app-locked #tabPockets:not(.hidden),
     body.app-locked #tabNotes:not(.hidden) {
       flex: 1;
       min-height: 0;
@@ -562,21 +561,25 @@
       flex-direction: column;
       overflow: hidden;
     }
-    body.app-locked #homeTxList {
-      flex: 1;
+    body.app-locked #tabPockets:not(.hidden) {
+      flex: 1 1 auto;
       min-height: 0;
+      display: block;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
+      padding-bottom: 92px;
     }
-    body.app-locked #pocketDetailBox {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+    body.app-locked #tabPockets .pocket-grid {
+      flex-shrink: 0;
     }
-    body.app-locked #pocketDetailList {
+    body.app-locked #pocketDetailBox,
+    body.app-locked #catDetailBox {
+      display: block;
+      flex: none;
+      overflow: visible;
+    }
+    body.app-locked #homeTxList {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
@@ -591,8 +594,6 @@
       overscroll-behavior: contain;
       padding-bottom: 84px;
     }
-
-
     body.app-locked .app {
       padding-bottom: calc(env(safe-area-inset-bottom) + 8px);
     }
@@ -613,15 +614,9 @@
       overscroll-behavior: contain;
       padding-bottom: 76px;
     }
-    body.app-locked #tabPockets:not(.hidden) {
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      padding-bottom: 84px;
-    }
     body.app-locked #pocketDetailList,
     body.app-locked #catDetailList {
-      max-height: 40dvh;
+      max-height: 36dvh;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
@@ -1321,6 +1316,10 @@
         var ck = btn.getAttribute("data-sel-cat");
         selectedCat = selectedCat === ck ? null : ck;
         render();
+        if (selectedCat) {
+          var box = document.getElementById("catDetailBox");
+          if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
       });
       document.getElementById("fabAdd").addEventListener("click", function () {
         if (activeTab === "notes") openNoteModal(null);
@@ -1376,6 +1375,10 @@
         var pid = btn.getAttribute("data-sel-pocket");
         selectedPocket = selectedPocket === pid ? null : pid;
         render();
+        if (selectedPocket) {
+          var box = document.getElementById("pocketDetailBox");
+          if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
       });
 
       document.getElementById("btnOpenCat").addEventListener("click", function () {
