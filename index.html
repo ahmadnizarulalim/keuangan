@@ -630,6 +630,59 @@
       padding-bottom: 84px;
     }
 
+
+    .detail-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 55;
+      display: none;
+      flex-direction: column;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 24px) 14px;
+    }
+    .detail-screen.open {
+      display: flex;
+    }
+    .detail-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+    .detail-back {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--accent);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .detail-heading {
+      flex: 1;
+      min-width: 0;
+      text-align: right;
+    }
+    .detail-heading strong {
+      display: block;
+      font-size: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .detail-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -714,6 +767,18 @@
     <section id="tabNotes" class="hidden">
       <div id="notesList"></div>
     </section>
+  </div>
+
+  
+  <div class="detail-screen" id="detailScreen" aria-hidden="true">
+    <div class="detail-top">
+      <button type="button" class="detail-back" id="btnBackDetail">&#8249; Kembali</button>
+      <div class="detail-heading">
+        <strong id="detailScreenTitle">Rincian</strong>
+        <span class="muted" id="detailScreenSub">-</span>
+      </div>
+    </div>
+    <div class="list-box detail-scroll" id="detailScreenList"></div>
   </div>
 
   <button type="button" class="fab" id="fabAdd" aria-label="Tambah">+</button>
@@ -1132,33 +1197,7 @@
           );
         }).join("");
 
-        var detBox = document.getElementById("pocketDetailBox");
-        if (selectedPocket && pMap[selectedPocket]) {
-          detBox.classList.remove("hidden");
-          document.getElementById("pocketDetailTitle").textContent = pMap[selectedPocket] + " · " + money(totals[selectedPocket] || 0);
-          var pItems = monthTx.filter(function (tx) {
-            return tx.pocket === selectedPocket || tx.fromPocket === selectedPocket || tx.toPocket === selectedPocket;
-          });
-          document.getElementById("pocketDetailList").innerHTML = pItems.length ? pItems.map(function (tx) {
-            var isTr = tx.type === "transfer";
-            var isInc = tx.type === "income";
-            var title = isTr
-              ? ("Pindah: " + esc(pMap[tx.fromPocket] || "Pos") + " -> " + esc(pMap[tx.toPocket] || "Pos"))
-              : esc(tx.category || "Lainnya");
-            return (
-              '<div class="row-item">' +
-                '<div class="row-main"><div class="row-title">' + title + '</div><div class="row-sub">' + fmtDate(tx.date) + (tx.note ? (" · " + esc(tx.note)) : "") + '</div></div>' +
-                '<div class="row-actions">' +
-                  '<span class="amt ' + (isInc ? "income" : (isTr ? "" : "expense")) + '">' + money(tx.amount, isInc ? "+" : (isTr ? "" : "-")) + '</span>' +
-                  '<button type="button" class="mini-btn" data-edit-tx="' + tx.id + '">Edit</button>' +
-                  '<button type="button" class="mini-btn del" data-del-tx="' + tx.id + '">&#128465;</button>' +
-                '</div>' +
-              '</div>'
-            );
-          }).join("") : '<div class="empty">Belum ada transaksi di pos ini pada bulan ini.</div>';
-        } else {
-          detBox.classList.add("hidden");
-        }
+        document.getElementById("pocketDetailBox").classList.add("hidden");
 
         // Per Kategori (otomatis ikut semua kategori dari state.categories)
         var catTotals = {};
@@ -1202,17 +1241,43 @@
           );
         }).join("");
 
-        var catDetBox = document.getElementById("catDetailBox");
-        if (selectedCat && catSeen[selectedCat]) {
+        document.getElementById("catDetailBox").classList.add("hidden");
+        var detScreen = document.getElementById("detailScreen");
+        if (selectedPocket && pMap[selectedPocket]) {
+          var pItems = monthTx.filter(function (tx) {
+            return tx.pocket === selectedPocket || tx.fromPocket === selectedPocket || tx.toPocket === selectedPocket;
+          });
+          document.getElementById("detailScreenTitle").textContent = pMap[selectedPocket];
+          document.getElementById("detailScreenSub").textContent = MONTHS[m] + " " + y + " · " + money(totals[selectedPocket] || 0);
+          document.getElementById("detailScreenList").innerHTML = pItems.length ? pItems.map(function (tx) {
+            var isTr = tx.type === "transfer";
+            var isInc = tx.type === "income";
+            var title = isTr
+              ? ("Pindah: " + esc(pMap[tx.fromPocket] || "Pos") + " -> " + esc(pMap[tx.toPocket] || "Pos"))
+              : esc(tx.category || "Lainnya");
+            return (
+              '<div class="row-item">' +
+                '<div class="row-main"><div class="row-title">' + title + '</div><div class="row-sub">' + fmtDate(tx.date) + (tx.note ? (" · " + esc(tx.note)) : "") + '</div></div>' +
+                '<div class="row-actions">' +
+                  '<span class="amt ' + (isInc ? "income" : (isTr ? "" : "expense")) + '">' + money(tx.amount, isInc ? "+" : (isTr ? "" : "-")) + '</span>' +
+                  '<button type="button" class="mini-btn" data-edit-tx="' + tx.id + '">Edit</button>' +
+                  '<button type="button" class="mini-btn del" data-del-tx="' + tx.id + '">&#128465;</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("") : '<div class="empty">Belum ada transaksi di pos ini pada bulan ini.</div>';
+          detScreen.classList.add("open");
+          detScreen.setAttribute("aria-hidden", "false");
+        } else if (selectedCat && catSeen[selectedCat]) {
           var parts = selectedCat.split("::");
           var sType = parts[0];
           var sName = parts.slice(1).join("::");
-          catDetBox.classList.remove("hidden");
-          document.getElementById("catDetailTitle").textContent = sName + " · " + money(catTotals[selectedCat] || 0);
           var cItems = monthTx.filter(function (tx) {
             return tx.type === sType && (tx.category || "Lainnya") === sName;
           });
-          document.getElementById("catDetailList").innerHTML = cItems.length ? cItems.map(function (tx) {
+          document.getElementById("detailScreenTitle").textContent = sName;
+          document.getElementById("detailScreenSub").textContent = MONTHS[m] + " " + y + " · " + money(catTotals[selectedCat] || 0);
+          document.getElementById("detailScreenList").innerHTML = cItems.length ? cItems.map(function (tx) {
             var isInc = tx.type === "income";
             return (
               '<div class="row-item">' +
@@ -1225,8 +1290,11 @@
               '</div>'
             );
           }).join("") : '<div class="empty">Belum ada transaksi di kategori ini pada bulan ini.</div>';
+          detScreen.classList.add("open");
+          detScreen.setAttribute("aria-hidden", "false");
         } else {
-          catDetBox.classList.add("hidden");
+          detScreen.classList.remove("open");
+          detScreen.setAttribute("aria-hidden", "true");
         }
 
         // Notes tab (Catatan / Target / Utang)
@@ -1316,10 +1384,7 @@
         var ck = btn.getAttribute("data-sel-cat");
         selectedCat = selectedCat === ck ? null : ck;
         render();
-        if (selectedCat) {
-          var box = document.getElementById("catDetailBox");
-          if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
+
       });
       document.getElementById("fabAdd").addEventListener("click", function () {
         if (activeTab === "notes") openNoteModal(null);
@@ -1368,6 +1433,8 @@
       document.getElementById("homeTxList").addEventListener("click", handleTxListClick);
       document.getElementById("pocketDetailList").addEventListener("click", handleTxListClick);
       document.getElementById("catDetailList").addEventListener("click", handleTxListClick);
+      document.getElementById("detailScreenList").addEventListener("click", handleTxListClick);
+      document.getElementById("btnBackDetail").addEventListener("click", function () { selectedPocket = null; selectedCat = null; render(); });
 
       document.getElementById("pocketGrid").addEventListener("click", function (e) {
         var btn = e.target.closest("[data-sel-pocket]");
@@ -1375,10 +1442,7 @@
         var pid = btn.getAttribute("data-sel-pocket");
         selectedPocket = selectedPocket === pid ? null : pid;
         render();
-        if (selectedPocket) {
-          var box = document.getElementById("pocketDetailBox");
-          if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
+
       });
 
       document.getElementById("btnOpenCat").addEventListener("click", function () {
@@ -1521,7 +1585,7 @@
       document.addEventListener("touchmove", function (e) {
         if (e.target && e.target.closest && e.target.closest(".modal.open .sheet")) return;
         var area = e.target && e.target.closest
-          ? e.target.closest("#homeTxList, #tabPockets, #pocketDetailList, #catDetailList, #notesList")
+          ? e.target.closest("#homeTxList, #tabPockets, #pocketDetailList, #catDetailList, #detailScreenList, #notesList")
           : null;
         if (!area) e.preventDefault();
       }, { passive: false });
