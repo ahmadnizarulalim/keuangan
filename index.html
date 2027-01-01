@@ -94,7 +94,7 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -561,6 +561,7 @@
       flex-direction: column;
       overflow: hidden;
     }
+    body.app-locked #tabAccounts:not(.hidden),
     body.app-locked #tabPockets:not(.hidden) {
       flex: 1 1 auto;
       min-height: 0;
@@ -570,6 +571,7 @@
       overscroll-behavior: contain;
       padding-bottom: 92px;
     }
+    body.app-locked #tabAccounts .pocket-grid,
     body.app-locked #tabPockets .pocket-grid {
       flex-shrink: 0;
     }
@@ -699,6 +701,7 @@
 
     <div class="tabs" role="tablist">
       <button type="button" class="tab-btn active" data-tab="home">Utama</button>
+      <button type="button" class="tab-btn" data-tab="accounts">Rekening</button>
       <button type="button" class="tab-btn" data-tab="pockets">Transaksi</button>
       <button type="button" class="tab-btn" data-tab="notes">Catatan</button>
     </div>
@@ -734,22 +737,23 @@
       <div class="list-box" id="homeTxList"></div>
     </section>
 
-    <section id="tabPockets" class="hidden">
+    <section id="tabAccounts" class="hidden">
       <div class="section-hdr">
-        <span>Pos Dana</span>
-        <span id="pocketCountLabel">0 pos</span>
+        <span>Daftar Rekening</span>
+        <span id="pocketCountLabel">0 rekening</span>
       </div>
       <div class="pocket-grid" id="pocketGrid"></div>
-
       <div class="list-box hidden" id="pocketDetailBox" style="margin-bottom:14px;">
         <div class="row-item" style="background:var(--input-bg);">
-          <strong id="pocketDetailTitle">Rincian Pos</strong>
+          <strong id="pocketDetailTitle">Rincian Rekening</strong>
           <button type="button" class="link-btn" id="btnClosePocketDetail">Tutup</button>
         </div>
         <div id="pocketDetailList"></div>
       </div>
+    </section>
 
-      <div class="section-hdr" style="margin-top:8px;">
+    <section id="tabPockets" class="hidden">
+      <div class="section-hdr">
         <span>Per Kategori</span>
         <span id="catSummaryCountLabel">0 kategori</span>
       </div>
@@ -798,7 +802,7 @@
           <input type="text" id="txAmount" inputmode="numeric" placeholder="0" required />
         </div>
         <div class="field" id="txPocketField">
-          <label for="txPocket">Pos Dana</label>
+          <label for="txPocket">Rekening</label>
           <select id="txPocket"></select>
         </div>
         <div class="hidden" id="txTransferFields">
@@ -885,9 +889,9 @@
   <div class="modal" id="settingsModal">
     <div class="sheet">
       <h2>Pengaturan</h2>
-      <div class="section-hdr"><span>Pos Dana</span></div>
+      <div class="section-hdr"><span>Rekening</span></div>
       <form id="pocketAddForm" style="display:flex;gap:8px;margin-bottom:10px;">
-        <input type="text" id="pocketNewInput" placeholder="Nama pos baru" required style="flex:1;border:none;background:var(--input-bg);color:var(--text);border-radius:12px;padding:10px 12px;font-size:15px;" />
+        <input type="text" id="pocketNewInput" placeholder="Nama rekening baru" required style="flex:1;border:none;background:var(--input-bg);color:var(--text);border-radius:12px;padding:10px 12px;font-size:15px;" />
         <button type="submit" class="btn-primary" style="width:auto;margin:0;padding:0 14px;">Tambah</button>
       </form>
       <div class="list-box" id="settingsPocketList"></div>
@@ -1124,6 +1128,7 @@
           b.classList.toggle("active", b.getAttribute("data-tab") === tab);
         });
         document.getElementById("tabHome").classList.toggle("hidden", tab !== "home");
+        document.getElementById("tabAccounts").classList.toggle("hidden", tab !== "accounts");
         document.getElementById("tabPockets").classList.toggle("hidden", tab !== "pockets");
         document.getElementById("tabNotes").classList.toggle("hidden", tab !== "notes");
         render();
@@ -1186,7 +1191,7 @@
         var sortedPockets = state.pockets.slice().sort(function (a, b) {
           return a.name.localeCompare(b.name, "id", { sensitivity: "base" });
         });
-        document.getElementById("pocketCountLabel").textContent = sortedPockets.length + " pos";
+        document.getElementById("pocketCountLabel").textContent = sortedPockets.length + " rekening";
         document.getElementById("pocketGrid").innerHTML = sortedPockets.map(function (p) {
           var active = selectedPocket === p.id ? " active" : "";
           return (
@@ -1265,7 +1270,7 @@
                 '</div>' +
               '</div>'
             );
-          }).join("") : '<div class="empty">Belum ada transaksi di pos ini pada bulan ini.</div>';
+          }).join("") : '<div class="empty">Belum ada transaksi di rekening ini pada bulan ini.</div>';
           detScreen.classList.add("open");
           detScreen.setAttribute("aria-hidden", "false");
         } else if (selectedCat && catSeen[selectedCat]) {
@@ -1536,7 +1541,7 @@
         var ed = e.target.closest("[data-edit-p]");
         if (ed) {
           var idx = Number(ed.getAttribute("data-edit-p"));
-          var next = prompt("Ubah nama pos:", state.pockets[idx].name);
+          var next = prompt("Ubah nama rekening:", state.pockets[idx].name);
           if (next && next.trim()) { state.pockets[idx].name = next.trim(); saveState(); renderSettingsPockets(); render(); }
           return;
         }
@@ -1585,7 +1590,7 @@
       document.addEventListener("touchmove", function (e) {
         if (e.target && e.target.closest && e.target.closest(".modal.open .sheet")) return;
         var area = e.target && e.target.closest
-          ? e.target.closest("#homeTxList, #tabPockets, #pocketDetailList, #catDetailList, #detailScreenList, #notesList")
+          ? e.target.closest("#homeTxList, #tabAccounts, #tabPockets, #pocketDetailList, #catDetailList, #detailScreenList, #notesList")
           : null;
         if (!area) e.preventDefault();
       }, { passive: false });
